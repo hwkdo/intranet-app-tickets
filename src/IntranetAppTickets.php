@@ -87,6 +87,7 @@ class IntranetAppTickets implements IntranetAppInterface, ProvidesBackgroundActi
                 appName: self::app_name(),
                 description: 'Benachrichtigung für Freigeber bei neuer Ticketanfrage.',
                 mandatory: true,
+                requiredChannels: ['mail'],
             ),
             new NotificationTypeDefinition(
                 key: 'tickets.approved',
@@ -95,6 +96,7 @@ class IntranetAppTickets implements IntranetAppInterface, ProvidesBackgroundActi
                 appName: self::app_name(),
                 description: 'Ihre Ticketanfrage wurde genehmigt.',
                 mandatory: true,
+                requiredChannels: ['mail'],
             ),
             new NotificationTypeDefinition(
                 key: 'tickets.rejected',
