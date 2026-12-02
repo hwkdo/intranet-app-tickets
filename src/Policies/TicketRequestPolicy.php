@@ -41,4 +41,13 @@ class TicketRequestPolicy
     {
         return $this->approvalService->userCanRetryDispatch($user, $ticketRequest);
     }
+
+    public function downloadAttachment(Authenticatable $user, TicketRequest $ticketRequest): bool
+    {
+        if ($this->view($user, $ticketRequest)) {
+            return true;
+        }
+
+        return $this->approvalService->userCanRetryDispatch($user, $ticketRequest);
+    }
 }

@@ -128,16 +128,9 @@ title(fn () => 'Genehmigung: '.($this->ticketRequest?->subject ?? ''));
                 <div class="prose prose-sm max-w-none whitespace-pre-wrap dark:prose-invert">{{ $ticketRequest->body }}</div>
             </flux:card>
 
-            @if ($ticketRequest->attachments->isNotEmpty())
-                <flux:card>
-                    <flux:heading size="sm" class="mb-3">Anhänge</flux:heading>
-                    <ul class="list-disc space-y-1 pl-5">
-                        @foreach ($ticketRequest->attachments as $attachment)
-                            <li>{{ $attachment->original_name }}</li>
-                        @endforeach
-                    </ul>
-                </flux:card>
-            @endif
+            @include('intranet-app-tickets::livewire.apps.tickets.partials.request-attachments', [
+                'ticketRequest' => $ticketRequest,
+            ])
 
             @if ($this->canRetryDispatch)
                 <flux:callout variant="warning" icon="arrow-path">

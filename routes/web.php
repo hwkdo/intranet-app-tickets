@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Hwkdo\IntranetAppTickets\Http\Controllers\PruefungTourDemoController;
 use Hwkdo\IntranetAppTickets\Http\Controllers\TicketAttachmentController;
+use Hwkdo\IntranetAppTickets\Http\Controllers\TicketRequestAttachmentController;
 use Hwkdo\IntranetAppTickets\Http\Controllers\TicketTourDemoController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -26,6 +27,11 @@ Route::middleware(['web', 'auth', 'can:see-app-tickets'])->group(function () {
     Volt::route('apps/tickets/approvals/{ticketRequest}', 'apps.tickets.approvals.show')->name('apps.tickets.approvals.show');
 
     Volt::route('apps/tickets/requests/{ticketRequest}', 'apps.tickets.requests.show')->name('apps.tickets.requests.show');
+
+    Route::get(
+        'apps/tickets/requests/{ticketRequest}/attachments/{attachment}',
+        TicketRequestAttachmentController::class,
+    )->whereNumber('attachment')->name('apps.tickets.requests.attachments.download');
     Volt::route('apps/tickets/info', 'apps.tickets.info')->name('apps.tickets.info');
 
     Volt::route('apps/tickets/settings/notifications', 'apps.tickets.settings.notifications')
