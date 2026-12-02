@@ -18,6 +18,14 @@ return [
             ],
             'all_users' => true,
         ],
+        'genehmigung_webchange' => [
+            'name' => 'App-Tickets-Genehmigung-Webchange',
+            'permissions' => [],
+        ],
+        'genehmigung_marketing' => [
+            'name' => 'App-Tickets-Genehmigung-Marketing',
+            'permissions' => [],
+        ],
     ],
 
     'user_model' => env('INTRANET_APP_TICKETS_USER_MODEL', 'App\\Models\\User'),
