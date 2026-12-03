@@ -12,6 +12,41 @@ use Illuminate\Validation\Rule;
 class TicketFormValidation
 {
     /**
+     * @var list<string>
+     */
+    public const DRUCK_BINDEN = [
+        'Gebunden',
+        'Gelocht',
+        'Geheftet',
+        'Geheftet+Gelocht',
+        'OhneWeiterverarbeitung',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const DRUCK_SORTIEREN_LABELS = [
+        'Sortiert' => 'Sortiert (abc,abc,abc)',
+        'Stapeln' => 'Stapeln (aaa,bbb,ccc)',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    public const DRUCK_SEITEN = [
+        'Einseitig',
+        'Beidseitig',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    public const DRUCK_FARBEN = [
+        'Schwarz/Weiss',
+        'Farbig',
+    ];
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
@@ -62,6 +97,7 @@ class TicketFormValidation
                 'jahresplanung',
             ],
             TicketFormType::Druckauftrag => [
+                'betreff',
                 'meisterbrief',
                 'inhalt',
                 'datum',
@@ -342,18 +378,26 @@ class TicketFormValidation
      */
     private function druckRules(bool $meisterbrief): array
     {
-        $rules = array_merge([
+        $rules = [
+            'betreff' => ['required', 'string', 'max:150'],
             'meisterbrief' => ['nullable', 'boolean'],
             'inhalt' => ['required', 'string', 'max:3000'],
-            'datum' => ['required', 'date', 'after_or_equal:'.now()->toDateString()],
-        ], $this->attachmentRules());
+        ];
 
         if (! $meisterbrief) {
             $rules['Druckanzahl'] = ['required', 'integer', 'min:1'];
-            $rules['druckseitig'] = ['required', 'string', 'max:50'];
-            $rules['farbe'] = ['required', 'string', 'max:50'];
         }
 
-        return $rules;
+        $rules['datum'] = ['required', 'date', 'after_or_equal:'.now()->toDateString()];
+
+        if (! $meisterbrief) {
+            $rules['druckseitig'] = ['required', 'string', Rule::in(self::DRUCK_SEITEN)];
+            $rules['farbe'] = ['required', 'string', Rule::in(self::DRUCK_FARBEN)];
+        }
+
+        $rules['binden'] = ['nullable', 'string', Rule::in(self::DRUCK_BINDEN)];
+        $rules['sortieren'] = ['nullable', 'string', Rule::in(array_keys(self::DRUCK_SORTIEREN_LABELS))];
+
+        return array_merge($rules, $this->attachmentRules());
     }
 }

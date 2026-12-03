@@ -28,6 +28,8 @@ return [
         ],
     ],
 
+    'organisation' => 'Handwerkskammer Dortmund',
+
     'user_model' => env('INTRANET_APP_TICKETS_USER_MODEL', 'App\\Models\\User'),
 
     'standort_model' => env('INTRANET_APP_TICKETS_STANDORT_MODEL', 'App\\Models\\Standort'),

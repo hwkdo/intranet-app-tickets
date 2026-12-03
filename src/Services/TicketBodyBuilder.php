@@ -131,6 +131,36 @@ class TicketBodyBuilder
         return $body;
     }
 
+    public function druckauftragLead(Authenticatable $customer, string $betreff, string $message): string
+    {
+        $lines = [
+            'Betreff: '.$betreff,
+            'Organisation: '.(string) config('intranet-app-tickets.organisation', 'Handwerkskammer Dortmund'),
+            'Kunde: '.$this->userDisplayName($customer),
+        ];
+
+        $standort = $this->standortName($customer);
+        if ($standort !== null) {
+            $lines[] = 'Standort: '.$standort;
+        }
+
+        foreach (['raum' => 'Raum', 'telefon' => 'Telefon', 'email' => 'Mail'] as $attribute => $label) {
+            $value = $this->stringAttribute($customer, $attribute);
+            if ($value !== null) {
+                $lines[] = $label.': '.$value;
+            }
+        }
+
+        $lead = implode("\n", $lines);
+        $message = trim($message);
+
+        if ($message === '') {
+            return $lead;
+        }
+
+        return $lead."\n\nMeldung:\n".$message;
+    }
+
     public function buildSubject(string $betreff, ?string $betreff2 = null, ?int $requestId = null): string
     {
         $subject = $betreff2 !== null && $betreff2 !== ''
@@ -167,6 +197,38 @@ class TicketBodyBuilder
         }
 
         return $body."\n\n".$line;
+    }
+
+    private function standortName(Authenticatable $user): ?string
+    {
+        if (! $user instanceof Model || ! method_exists($user, 'standort')) {
+            return null;
+        }
+
+        $user->loadMissing('standort');
+
+        $standort = $user->getRelation('standort');
+
+        if (! $standort instanceof Model) {
+            return null;
+        }
+
+        $name = trim((string) ($standort->getAttribute('name') ?? ''));
+
+        return $name !== '' ? $name : null;
+    }
+
+    private function stringAttribute(Authenticatable $user, string $key): ?string
+    {
+        $value = $user instanceof Model ? $user->getAttribute($key) : ($user->{$key} ?? null);
+
+        if (! is_scalar($value)) {
+            return null;
+        }
+
+        $string = trim((string) $value);
+
+        return $string !== '' ? $string : null;
     }
 
     private function userDisplayName(Authenticatable $user): string

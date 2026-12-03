@@ -406,6 +406,14 @@ $submit = function (): void {
     $needsPersonalisierteBenutzer = $this->category->form === TicketFormType::ItGestuetztePruefung
         && $this->personalisierte_pruefungsbenutzer === 'Ja';
 
+    if ($this->binden === '') {
+        $this->binden = null;
+    }
+
+    if ($this->sortieren === '') {
+        $this->sortieren = null;
+    }
+
     $rules = app(TicketFormValidation::class)->rulesFor(
         $this->category->form,
         (bool) $this->meisterbrief,

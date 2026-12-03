@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Standort;
 use App\Models\User;
 use Hwkdo\IntranetAppTickets\Enums\TicketFormType;
 use Hwkdo\IntranetAppTickets\Services\TicketBodyBuilder;
@@ -67,10 +68,108 @@ test('druckauftrag keeps meisterbrief flag in form data', function (): void {
         'inhalt' => 'Flyer',
         'datum' => '2026-06-20',
         'betreff' => 'Druckauftrag',
+        'binden' => 'Geheftet+Gelocht',
+        'sortieren' => 'Sortiert',
     ]);
 
     expect($filtered)->toHaveKey('meisterbrief')
-        ->and($filtered['meisterbrief'])->toBeFalse();
+        ->and($filtered['meisterbrief'])->toBeFalse()
+        ->and($filtered['betreff'])->toBe('Druckauftrag')
+        ->and($filtered['binden'])->toBe('Geheftet+Gelocht')
+        ->and($filtered['sortieren'])->toBe('Sortiert');
+});
+
+test('druckauftrag rules require finishing options and keep binden optional', function (): void {
+    $validation = app(TicketFormValidation::class);
+    $rules = $validation->rulesFor(TicketFormType::Druckauftrag, meisterbrief: false);
+
+    $valid = validator([
+        'betreff' => 'Druckauftrag',
+        'inhalt' => 'Flyer',
+        'datum' => now()->addDay()->toDateString(),
+        'Druckanzahl' => 4,
+        'druckseitig' => 'Einseitig',
+        'farbe' => 'Farbig',
+        'binden' => 'Geheftet+Gelocht',
+        'sortieren' => 'Sortiert',
+    ], $rules);
+
+    $missingFinishing = validator([
+        'betreff' => 'Druckauftrag',
+        'inhalt' => 'Flyer',
+        'datum' => now()->addDay()->toDateString(),
+        'Druckanzahl' => 4,
+        'druckseitig' => 'Einseitig',
+        'farbe' => 'Farbig',
+        'binden' => null,
+        'sortieren' => null,
+    ], $rules);
+
+    $unknownOption = validator([
+        'betreff' => 'Druckauftrag',
+        'inhalt' => 'Flyer',
+        'datum' => now()->addDay()->toDateString(),
+        'Druckanzahl' => 4,
+        'druckseitig' => 'Einseitig',
+        'farbe' => 'Farbig',
+        'binden' => 'Laminiert',
+    ], $rules);
+
+    expect($valid->fails())->toBeFalse()
+        ->and($missingFinishing->fails())->toBeFalse()
+        ->and($unknownOption->fails())->toBeTrue()
+        ->and($unknownOption->errors()->has('binden'))->toBeTrue();
+});
+
+test('druckauftrag lead lists the requester the print shop needs', function (): void {
+    $standort = new Standort(['name' => 'BZ Ardeystr']);
+    $requester = User::factory()->make([
+        'vorname' => 'Bernd',
+        'nachname' => 'Kleine-Bursiek',
+        'email' => 'bernd.kleine-bursiek@hwk-do.de',
+        'telefon' => '+49 231 5493-520',
+        'raum' => '2201',
+    ]);
+    $requester->setRelation('standort', $standort);
+
+    $lead = app(TicketBodyBuilder::class)->druckauftragLead(
+        $requester,
+        'Druckauftrag',
+        "Orthopädie je 4 x farbig\nAuftrag kommt hoch",
+    );
+
+    expect($lead)->toBe(implode("\n", [
+        'Betreff: Druckauftrag',
+        'Organisation: Handwerkskammer Dortmund',
+        'Kunde: Bernd Kleine-Bursiek',
+        'Standort: BZ Ardeystr',
+        'Raum: 2201',
+        'Telefon: +49 231 5493-520',
+        'Mail: bernd.kleine-bursiek@hwk-do.de',
+        '',
+        'Meldung:',
+        'Orthopädie je 4 x farbig',
+        'Auftrag kommt hoch',
+    ]));
+});
+
+test('druckauftrag lead omits empty contact lines', function (): void {
+    $requester = User::factory()->make([
+        'vorname' => 'Bernd',
+        'nachname' => 'Kleine-Bursiek',
+        'email' => 'bernd.kleine-bursiek@hwk-do.de',
+        'telefon' => null,
+        'raum' => '',
+    ]);
+    $requester->setRelation('standort', null);
+
+    $lead = app(TicketBodyBuilder::class)->druckauftragLead($requester, 'Druckauftrag', 'Flyer');
+
+    expect($lead)->not->toContain('Standort:')
+        ->and($lead)->not->toContain('Raum:')
+        ->and($lead)->not->toContain('Telefon:')
+        ->and($lead)->toContain('Kunde: Bernd Kleine-Bursiek')
+        ->and($lead)->toContain('Mail: bernd.kleine-bursiek@hwk-do.de');
 });
 
 test('it gestuetzte pruefung combines optional date and time fields', function (): void {

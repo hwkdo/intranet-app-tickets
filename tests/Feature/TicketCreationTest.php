@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Standort;
 use App\Models\User;
 use Hwkdo\BueLaravel\BueLaravel;
 use Hwkdo\IntranetAppTickets\Database\Seeders\TicketCategorySeeder;
@@ -36,6 +37,116 @@ function ticketsTestUser(): User
 
     return $user;
 }
+
+test('druckauftrag form sends title contact and finishing options', function () {
+    $standort = Standort::query()->create([
+        'name' => 'BZ Ardeystr',
+        'extension' => '520',
+        'strasse' => 'Ardeystraße 93',
+        'ort' => 'Dortmund',
+        'plz' => '44139',
+    ]);
+
+    $user = User::factory()->create([
+        'active' => true,
+        'vorname' => 'Bernd',
+        'nachname' => 'Kleine-Bursiek',
+        'email' => 'bernd.kleine-bursiek@hwk-do.de',
+        'telefon' => '+49 231 5493-520',
+        'raum' => '2201',
+        'standort_id' => $standort->id,
+    ]);
+    $user->givePermissionTo('see-app-tickets');
+
+    $category = TicketCategory::query()->where('slug', 'druckauftrag')->firstOrFail();
+    $category->update(['zammad_group_id' => 8]);
+
+    $this->mock(ZammadUserResolver::class, function ($mock): void {
+        $mock->shouldReceive('resolveCustomerId')->andReturn(99);
+    });
+
+    $this->mock(ZammadTicketService::class, function ($mock): void {
+        $mock->shouldReceive('createTicket')
+            ->once()
+            ->withArgs(function (User $customer, int $groupId, string $title, string $body, array $attachments = []): bool {
+                return $customer->email === 'bernd.kleine-bursiek@hwk-do.de'
+                    && $groupId === 8
+                    && $title === 'Druckauftrag'
+                    && str_contains($body, 'Organisation: Handwerkskammer Dortmund')
+                    && str_contains($body, 'Kunde: Bernd Kleine-Bursiek')
+                    && str_contains($body, 'Standort: BZ Ardeystr')
+                    && str_contains($body, 'Raum: 2201')
+                    && str_contains($body, 'Telefon: +49 231 5493-520')
+                    && str_contains($body, 'Mail: bernd.kleine-bursiek@hwk-do.de')
+                    && str_contains($body, "Meldung:\nOrthopädie je 4 x farbig")
+                    && str_contains($body, 'Druckanzahl: 4')
+                    && str_contains($body, 'Farbe: Farbig')
+                    && str_contains($body, 'Binden: Geheftet+Gelocht')
+                    && str_contains($body, 'Sortieren: Sortiert');
+            })
+            ->andReturn(153003);
+        $mock->shouldReceive('addTagsToTicket')->once();
+    });
+
+    $this->actingAs($user);
+
+    Volt::test('apps.tickets.create.form', ['category' => $category])
+        ->assertSet('betreff', 'Druckauftrag')
+        ->set('inhalt', "Orthopädie je 4 x farbig\nAuftrag kommt hoch")
+        ->set('datum', now()->addWeek()->toDateString())
+        ->set('Druckanzahl', 4)
+        ->set('druckseitig', 'Einseitig')
+        ->set('farbe', 'Farbig')
+        ->set('binden', 'Geheftet+Gelocht')
+        ->set('sortieren', 'Sortiert')
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    $request = TicketRequest::query()->where('zammad_ticket_id', 153003)->first();
+
+    expect($request)->not->toBeNull()
+        ->and($request->subject)->toBe('Druckauftrag')
+        ->and($request->form_data['betreff'])->toBe('Druckauftrag')
+        ->and($request->form_data['binden'])->toBe('Geheftet+Gelocht')
+        ->and($request->form_data['sortieren'])->toBe('Sortiert');
+});
+
+test('druckauftrag without betreff still uses Druckauftrag as title', function () {
+    $user = ticketsTestUser();
+
+    $category = TicketCategory::query()->where('slug', 'druckauftrag')->firstOrFail();
+    $category->update(['zammad_group_id' => 8]);
+
+    $this->mock(ZammadUserResolver::class, function ($mock): void {
+        $mock->shouldReceive('resolveCustomerId')->andReturn(99);
+    });
+
+    $this->mock(ZammadTicketService::class, function ($mock): void {
+        $mock->shouldReceive('createTicket')->once()->andReturn(153004);
+        $mock->shouldReceive('addTagsToTicket')->once();
+    });
+
+    $request = app(TicketSubmissionService::class)->submit(
+        category: $category,
+        formData: [
+            'inhalt' => 'Flyer',
+            'datum' => now()->addDay()->toDateString(),
+            'meisterbrief' => false,
+            'Druckanzahl' => 2,
+            'druckseitig' => 'Einseitig',
+            'farbe' => 'Schwarz/Weiss',
+        ],
+        files: [],
+        requester: $user,
+    );
+
+    expect($request->subject)->toBe('Druckauftrag')
+        ->and($request->body)->toContain('Betreff: Druckauftrag')
+        ->and($request->body)->toContain('Meldung:')
+        ->and($request->body)->toContain('Flyer')
+        ->and($request->body)->not->toContain('Binden:')
+        ->and($request->body)->not->toContain('Sortieren:');
+});
 
 test('it ticket without approval is dispatched via zammad', function () {
     $user = ticketsTestUser();

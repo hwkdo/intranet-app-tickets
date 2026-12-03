@@ -8,7 +8,7 @@
     <h2>Ticket {{ $kategorie }}</h2>
     <table>
         <tr><td>Betreff:</td><td>{{ $betreff }}</td></tr>
-        <tr><td>Organisation:</td><td>Handwerkskammer Dortmund</td></tr>
+        <tr><td>Organisation:</td><td>{{ config('intranet-app-tickets.organisation') }}</td></tr>
         <tr><td>Kunde:</td><td>{{ $name }}</td></tr>
         <tr><td>E-Mail:</td><td>{{ $email }}</td></tr>
     </table>

@@ -46,9 +46,21 @@ class TicketSubmissionService
             $formData = $this->formValidation->filterFormData($category->form, $formData);
         }
 
+        if ($category->form === TicketFormType::Druckauftrag && trim((string) ($formData['betreff'] ?? '')) === '') {
+            $formData['betreff'] = 'Druckauftrag';
+        }
+
         $baseContent = (string) ($formData['inhalt'] ?? $formData['beschreibung'] ?? '');
         $betreff = (string) ($formData['betreff'] ?? $formData['subject'] ?? 'Ticket');
         $betreff2 = isset($formData['betreff2']) ? (string) $formData['betreff2'] : null;
+
+        if ($category->form === TicketFormType::Druckauftrag) {
+            $baseContent = $this->bodyBuilder->druckauftragLead(
+                $onBehalfOf ?? $requester,
+                $betreff,
+                $baseContent,
+            );
+        }
 
         $body = $this->bodyBuilder->build(
             baseContent: $baseContent,
