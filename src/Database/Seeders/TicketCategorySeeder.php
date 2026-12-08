@@ -24,6 +24,15 @@ class TicketCategorySeeder extends Seeder
                 'sort_order' => 10,
             ],
             [
+                'slug' => 'dms-support',
+                'label' => 'DMS-Support (d3)',
+                'form' => TicketFormType::ItSupport,
+                'transmission' => TransmissionChannel::Zammad,
+                'requires_approval' => false,
+                'legacy_id' => null,
+                'sort_order' => 12,
+            ],
+            [
                 'slug' => 'it-gestuetzte-pruefung',
                 'label' => 'IT-gestützte Prüfung',
                 'form' => TicketFormType::ItGestuetztePruefung,

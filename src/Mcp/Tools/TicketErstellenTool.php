@@ -125,7 +125,7 @@ class TicketErstellenTool extends Tool
     {
         return [
             'category_slug' => $schema->string()
-                ->description('Slug der Ticketkategorie, z. B. it-support, hausmeisterservice, druckauftrag.')
+                ->description('Slug der Ticketkategorie, z. B. it-support, dms-support, hausmeisterservice, druckauftrag.')
                 ->required(),
             'betreff' => $schema->string()
                 ->description('Betreff des Tickets.')
