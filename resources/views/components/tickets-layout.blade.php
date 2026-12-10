@@ -19,6 +19,7 @@
             'description' => 'Offene Ticket-Genehmigungen bearbeiten',
             'buttonText' => 'Genehmigungen öffnen',
         ]] : []),
+        ['label' => 'Meine Einstellungen', 'href' => route('apps.tickets.settings.user'), 'icon' => 'cog-6-tooth', 'description' => 'Ticket-Webhooks ein- oder ausschalten', 'buttonText' => 'Einstellungen öffnen'],
         ['label' => 'Benachrichtigungen', 'href' => route('apps.tickets.settings.notifications'), 'icon' => 'bell', 'description' => 'Benachrichtigungen dieser App konfigurieren', 'buttonText' => 'Benachrichtigungen öffnen'],
         ['label' => 'Bedienungsanleitung', 'href' => route('apps.tickets.manual'), 'icon' => 'book-open', 'description' => 'Ausführliche Anleitung zur Tickets-App', 'buttonText' => 'Anleitung öffnen'],
         ['label' => 'App-Info', 'href' => route('apps.tickets.info'), 'icon' => 'information-circle', 'description' => 'Installierte Version und Release-Historie', 'buttonText' => 'App-Info anzeigen'],

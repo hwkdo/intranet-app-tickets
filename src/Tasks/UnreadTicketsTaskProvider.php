@@ -9,6 +9,7 @@ use Hwkdo\IntranetAppBase\Interfaces\TaskProviderInterface;
 use Hwkdo\IntranetAppTickets\IntranetAppTickets;
 use Hwkdo\IntranetAppTickets\Models\TicketReadState;
 use Hwkdo\IntranetAppTickets\Services\TicketReadStateService;
+use Hwkdo\IntranetAppTickets\Support\TicketWebhookPreference;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 
@@ -23,6 +24,10 @@ class UnreadTicketsTaskProvider implements TaskProviderInterface
      */
     public function getTasksForUser(Authenticatable $user): Collection
     {
+        if (! TicketWebhookPreference::enabledFor($user)) {
+            return collect();
+        }
+
         return $this->readStateService->unreadForUser($user)
             ->map(fn (TicketReadState $state) => new TaskItem(
                 title: 'Ticket #'.$state->ticket_number,

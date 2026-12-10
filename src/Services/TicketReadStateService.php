@@ -32,6 +32,16 @@ class TicketReadStateService
         );
     }
 
+    public function clearUnread(Authenticatable $user): int
+    {
+        return TicketReadState::query()
+            ->where('user_id', $user->getAuthIdentifier())
+            ->where('has_unread', true)
+            ->update([
+                'has_unread' => false,
+            ]);
+    }
+
     public function markRead(Authenticatable $user, int $zammadTicketId, ?int $lastArticleId = null): void
     {
         TicketReadState::query()

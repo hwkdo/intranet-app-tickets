@@ -8,6 +8,7 @@ use Hwkdo\IntranetAppTickets\Enums\ZammadWebhookOutcomeStatus;
 use Hwkdo\IntranetAppTickets\Events\TicketUpdated;
 use Hwkdo\IntranetAppTickets\Services\TicketReadStateService;
 use Hwkdo\IntranetAppTickets\Services\ZammadWebhookOutcomeRecorder;
+use Hwkdo\IntranetAppTickets\Support\TicketWebhookPreference;
 use Hwkdo\IntranetAppTickets\Support\ZammadWebhookPayload;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Log;
@@ -160,6 +161,17 @@ class ZammadWebhookJob extends ProcessWebhookJob
                 webhookCallId: $webhookCallId,
                 status: ZammadWebhookOutcomeStatus::SkippedNoUser,
                 message: "Kein Intranet-User für {$customerEmail}.",
+            );
+
+            return;
+        }
+
+        if (! TicketWebhookPreference::enabledFor($user)) {
+            $outcomeRecorder->record(
+                webhookCallId: $webhookCallId,
+                status: ZammadWebhookOutcomeStatus::SkippedDisabled,
+                message: "Webhooks für {$customerEmail} sind deaktiviert (User #{$user->getAuthIdentifier()}).",
+                userId: (int) $user->getAuthIdentifier(),
             );
 
             return;

@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Hwkdo\IntranetAppTickets;
 
-use Hwkdo\IntranetAppBase\Interfaces\ProvidesBackgroundActivitiesInterface;
-use Hwkdo\IntranetAppTickets\Background\TicketsBackgroundActivities;
 use Hwkdo\IntranetAppBase\Data\ManualDefinition;
 use Hwkdo\IntranetAppBase\Data\NotificationTypeDefinition;
 use Hwkdo\IntranetAppBase\Data\SearchActionDefinition;
 use Hwkdo\IntranetAppBase\Data\TourDefinition;
 use Hwkdo\IntranetAppBase\Interfaces\IntranetAppInterface;
+use Hwkdo\IntranetAppBase\Interfaces\ProvidesBackgroundActivitiesInterface;
 use Hwkdo\IntranetAppBase\Interfaces\ProvidesManualsInterface;
 use Hwkdo\IntranetAppBase\Interfaces\ProvidesNotificationsInterface;
 use Hwkdo\IntranetAppBase\Interfaces\ProvidesSearchActionsInterface;
 use Hwkdo\IntranetAppBase\Interfaces\ProvidesTasksInterface;
 use Hwkdo\IntranetAppBase\Interfaces\ProvidesToursInterface;
+use Hwkdo\IntranetAppTickets\Background\TicketsBackgroundActivities;
 use Hwkdo\IntranetAppTickets\Data\AppSettings;
+use Hwkdo\IntranetAppTickets\Data\UserSettings;
 use Hwkdo\IntranetAppTickets\Mcp\Servers\TicketsServer;
 use Hwkdo\IntranetAppTickets\Tasks\PendingApprovalsTaskProvider;
 use Hwkdo\IntranetAppTickets\Tasks\UnreadTicketsTaskProvider;
@@ -51,7 +52,7 @@ class IntranetAppTickets implements IntranetAppInterface, ProvidesBackgroundActi
 
     public static function userSettingsClass(): ?string
     {
-        return null;
+        return UserSettings::class;
     }
 
     public static function appSettingsClass(): ?string
@@ -183,6 +184,4 @@ class IntranetAppTickets implements IntranetAppInterface, ProvidesBackgroundActi
     {
         return TicketsBackgroundActivities::definitions();
     }
-
-
 }

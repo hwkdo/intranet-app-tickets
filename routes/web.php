@@ -34,6 +34,9 @@ Route::middleware(['web', 'auth', 'can:see-app-tickets'])->group(function () {
     )->whereNumber('attachment')->name('apps.tickets.requests.attachments.download');
     Volt::route('apps/tickets/info', 'apps.tickets.info')->name('apps.tickets.info');
 
+    Volt::route('apps/tickets/settings/user', 'apps.tickets.settings.user')
+        ->name('apps.tickets.settings.user');
+
     Volt::route('apps/tickets/settings/notifications', 'apps.tickets.settings.notifications')
         ->name('apps.tickets.settings.notifications');
 

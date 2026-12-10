@@ -6,6 +6,7 @@ namespace Hwkdo\IntranetAppTickets;
 
 use Hwkdo\IntranetAppTeamsBot\Events\TeamsBotMessageReceived;
 use Hwkdo\IntranetAppTickets\Commands\SeedTicketCategoriesCommand;
+use Hwkdo\IntranetAppTickets\Listeners\ClearUnreadMarksWhenWebhooksDisabled;
 use Hwkdo\IntranetAppTickets\Listeners\HandleTeamsBotTicketCommand;
 use Hwkdo\IntranetAppTickets\Livewire\Admin\ZammadUserRoles;
 use Hwkdo\IntranetAppTickets\Models\TicketRequest;
@@ -34,6 +35,7 @@ use Hwkdo\IntranetAppTickets\Services\ZammadUserRoleService;
 use Hwkdo\IntranetAppTickets\Services\ZammadWebhookOutcomeRecorder;
 use Hwkdo\IntranetAppTickets\Webhooks\Jobs\ZammadWebhookJob;
 use Hwkdo\IntranetAppTickets\Webhooks\SignatureValidators\ZammadSignatureValidator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -124,6 +126,20 @@ class IntranetAppTicketsServiceProvider extends PackageServiceProvider
         });
 
         $this->registerTeamsBotTicketListener();
+        $this->registerWebhookPreferenceSideEffects();
+    }
+
+    private function registerWebhookPreferenceSideEffects(): void
+    {
+        $userModel = config('intranet-app-tickets.user_model');
+
+        if (! is_string($userModel) || ! class_exists($userModel) || ! is_a($userModel, Model::class, true)) {
+            return;
+        }
+
+        $userModel::updated(function (Model $user): void {
+            app(ClearUnreadMarksWhenWebhooksDisabled::class)($user);
+        });
     }
 
     /**

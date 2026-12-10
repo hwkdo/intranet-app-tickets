@@ -14,6 +14,7 @@ enum ZammadWebhookOutcomeStatus: string
     case SkippedNoTicket = 'skipped_no_ticket';
     case SkippedStatus = 'skipped_status';
     case SkippedUnsupported = 'skipped_unsupported';
+    case SkippedDisabled = 'skipped_disabled';
     case Failed = 'failed';
 
     public function label(): string
@@ -27,6 +28,7 @@ enum ZammadWebhookOutcomeStatus: string
             self::SkippedNoTicket => 'Übersprungen (keine Ticket-ID)',
             self::SkippedStatus => 'Übersprungen (Status)',
             self::SkippedUnsupported => 'Übersprungen (nicht unterstützt)',
+            self::SkippedDisabled => 'Übersprungen (Webhook aus)',
             self::Failed => 'Fehlgeschlagen',
         };
     }
